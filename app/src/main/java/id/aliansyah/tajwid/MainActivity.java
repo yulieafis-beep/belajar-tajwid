@@ -5,8 +5,11 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -16,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -24,126 +28,221 @@ public class MainActivity extends AppCompatActivity {
         "Nun Sukun & Tanwin",
         "Mim Sukun & Ghunnah",
         "Hukum Mad",
-        "Qalqalah & Ra"
+        "Qalqalah, Ra & Lam",
+        "Idgham Lainnya"
     };
 
     // Format: {Nama Hukum, Kategori, Huruf / Tanda, Cara Membaca, Contoh}
     private static final String[][] TAJWID_ITEMS = {
+        // 1. Nun Sukun & Tanwin
         {
             "Izhar Halqi",
             "Nun Sukun & Tanwin",
             "Huruf: ء  هـ  ع  ح  غ  خ",
-            "Dibaca jelas dan terang tanpa dengung saat nun sukun atau tanwin bertemu salah satu dari enam huruf tenggorokan.",
-            "Contoh: مَنْ آمَنَ — عَذَابٌ أَلِيمٌ"
+            "Nun sukun atau tanwin dibaca jelas dan terang di tenggorokan tanpa dengung apabila bertemu salah satu dari enam huruf tersebut.",
+            "Contoh: مَنْ آمَنَ — عَذَابٌ أَلِيمٌ — مِنْ حَيْثُ"
         },
         {
             "Idgham Bighunnah",
             "Nun Sukun & Tanwin",
             "Huruf: ي  ن  م  و",
-            "Suara nun sukun atau tanwin dileburkan ke dalam huruf berikutnya disertai dengung (ghunnah) sekitar 2 harakat.",
-            "Contoh: مَنْ يَقُولُ — خَيْرًا يَرَى"
+            "Bunyi nun sukun atau tanwin dileburkan ke dalam huruf berikutnya disertai dengung (ghunnah) sekitar 2 harakat. (Jika bertemu dalam satu kata seperti دُنْيَا / بُنْيَانٌ dibaca izhar wajib).",
+            "Contoh: مَنْ يَقُولُ — خَيْرًا يَرَى — مِنْ نِعْمَةٍ"
         },
         {
             "Idgham Bilaghunnah",
             "Nun Sukun & Tanwin",
             "Huruf: ل  ر",
-            "Dibaca lebur ke huruf lam atau ra tanpa disertai dengung.",
-            "Contoh: مِنْ رَبِّهِمْ — هُدًى لِلْمُتَّقِينَ"
+            "Nun sukun atau tanwin dileburkan ke huruf lam atau ra tanpa disertai dengung.",
+            "Contoh: مِنْ رَبِّهِمْ — هُدًى لِلْمُتَّقِينَ — غَفُورٌ رَحِيمٌ"
         },
         {
             "Iqlab",
             "Nun Sukun & Tanwin",
             "Huruf: ب",
-            "Bunyi nun sukun atau tanwin diubah menjadi suara mim mati (مْ) yang samar disertai dengung saat bertemu huruf ba.",
-            "Contoh: مِنْ بَعْدِ — سَمِيعٌ بَصِيرٌ"
+            "Bunyi nun sukun atau tanwin diubah menjadi suara mim mati (مْ) yang samar dan disertai dengung sekitar 2 harakat saat bertemu huruf ba.",
+            "Contoh: مِنْ بَعْدِ — سَمِيعٌ بَصِيرٌ — أَنْبِئْهُمْ"
         },
         {
             "Ikhfa Haqiqi",
             "Nun Sukun & Tanwin",
             "Huruf: ت  ث  ج  د  ذ  ز  س  ش  ص  ض  ط  ظ  ف  ق  ك",
-            "Dibaca samar antara jelas dan idgham dengan dengung yang ditahan sekitar 2 harakat.",
-            "Contoh: كُنْتُمْ — مِنْ قَبْلُ"
+            "Dibaca samar (antara jelas dan idgham) dengan dengung yang ditahan sekitar 2 harakat sebelum mengucapkan huruf ikhfa tersebut.",
+            "Contoh: كُنْتُمْ — مِنْ قَبْلُ — إِنْسَانًا — وَالْفَجْرِ / مَنْ ذَا"
         },
+
+        // 2. Mim Sukun & Ghunnah
         {
             "Ghunnah Musyaddadah",
             "Mim Sukun & Ghunnah",
             "Huruf: نّ  مّ",
-            "Wajib dibaca dengung yang jelas dan ditahan sekitar 2 harakat ketika ada nun atau mim bertasydid.",
-            "Contoh: إِنَّ — ثُمَّ"
+            "Wajib dibaca dengung yang jelas dan ditahan sekitar 2 harakat ketika terdapat huruf nun atau mim bertasydid.",
+            "Contoh: إِنَّ — ثُمَّ — فَأَمَّا — الْجِنَّةِ"
         },
         {
             "Idgham Mimi (Mutamatsilain)",
             "Mim Sukun & Ghunnah",
             "Huruf: م",
-            "Mim sukun bertemu huruf mim dibaca lebur disertai dengung 2 harakat.",
-            "Contoh: لَكُمْ مَا كَسَبْتُمْ"
+            "Mim sukun bertemu huruf mim berharakat dileburkan menjadi satu mim bertasydid dengan dengung sekitar 2 harakat.",
+            "Contoh: لَكُمْ مَا كَسَبْتُمْ — عَلَيْهِمْ مُؤْصَدَةٌ"
         },
         {
             "Ikhfa Syafawi",
             "Mim Sukun & Ghunnah",
             "Huruf: ب",
             "Mim sukun bertemu huruf ba dibaca samar di bibir dengan dengung sekitar 2 harakat.",
-            "Contoh: تَرْمِيهِمْ بِحِجَارَةٍ"
+            "Contoh: تَرْمِيهِمْ بِحِجَارَةٍ — وَمَا هُمْ بِمُؤْمِنِينَ"
         },
         {
             "Izhar Syafawi",
             "Mim Sukun & Ghunnah",
-            "Huruf: Selain م dan ب",
-            "Mim sukun dibaca jelas tanpa dengung ketika bertemu huruf hijaiyah selain mim dan ba.",
-            "Contoh: هُمْ فِيهَا — عَلَيْهِمْ وَلَا"
+            "Huruf: Semua huruf hijaiyah selain م dan ب",
+            "Mim sukun dibaca jelas di bibir tanpa dengung ketika bertemu huruf selain mim dan ba (lebih berhati-hati bila bertemu و atau ف).",
+            "Contoh: هُمْ فِيهَا — عَلَيْهِمْ وَلَا — لَكُمْ دِينُكُمْ"
         },
+
+        // 3. Hukum Mad
         {
             "Mad Thobi'i (Mad Asli)",
             "Hukum Mad",
             "Tanda: fathah + ا , kasrah + يْ , dhammah + وْ",
-            "Panjang bacaan standar 2 harakat apabila huruf berharakat bertemu huruf mad yang sesuai dan tidak diikuti hamzah atau sukun.",
-            "Contoh: قَالَ — يَقُولُ — قِيلَ"
+            "Panjang bacaan dasar 2 harakat apabila huruf berharakat bertemu huruf mad yang sesuai dan tidak diikuti hamzah atau sukun.",
+            "Contoh: قَالَ — يَقُولُ — قِيلَ — نُوحِيهَا"
         },
         {
             "Mad Wajib Muttashil",
             "Hukum Mad",
             "Tanda: Mad bertemu hamzah (ء) dalam satu kata",
             "Terjadi ketika huruf mad bertemu hamzah dalam satu kata yang sama. Umumnya dibaca panjang 4–5 harakat.",
-            "Contoh: جَاءَ — سُوءَ — أُولَٰئِكَ"
+            "Contoh: جَاءَ — سُوءَ — أُولَٰئِكَ — السَّمَاءِ"
         },
         {
             "Mad Jaiz Munfasil",
             "Hukum Mad",
             "Tanda: Mad di akhir kata + hamzah di awal kata berikut",
             "Terjadi saat mad thobi'i berada di akhir kata dan bertemu hamzah di awal kata berikutnya. Umumnya dibaca 2, 4, atau 5 harakat.",
-            "Contoh: إِنَّا أَعْطَيْنَاكَ — فِي أَنْفُسِكُمْ"
+            "Contoh: إِنَّا أَعْطَيْنَاكَ — فِي أَنْفُسِكُمْ — قُوا أَنْفُسَكُمْ"
         },
         {
             "Mad 'Aridh Lissukun",
             "Hukum Mad",
             "Tanda: Mad bertemu huruf yang disukunkan karena waqaf",
-            "Terjadi ketika huruf mad bertemu huruf hidup di akhir ayat/waqaf yang dibaca sukun. Dibaca 2, 4, atau 6 harakat.",
-            "Contoh: الْعَالَمِينَ — نَسْتَعِينُ"
+            "Terjadi ketika mad thobi'i bertemu huruf hidup di akhir ayat/waqaf yang dibaca sukun. Dibaca 2, 4, atau 6 harakat.",
+            "Contoh: الْعَالَمِينَ — نَسْتَعِينُ — الرَّحِيمِ"
         },
         {
             "Mad Layyin",
             "Hukum Mad",
             "Tanda: Fathah bertemu وْ atau يْ lalu waqaf",
-            "Dibaca lunak dan lemas dengan panjang 2, 4, atau 6 harakat ketika berhenti (waqaf) setelah huruf berharakat fathah diikuti waw sukun atau ya sukun.",
-            "Contoh: قُرَيْشٍ — الْبَيْتِ — خَوْفٍ"
+            "Dibaca lunak dan lemas dengan panjang 2, 4, atau 6 harakat ketika berhenti (waqaf) setelah fathah diikuti waw sukun atau ya sukun.",
+            "Contoh: قُرَيْشٍ — الْبَيْتِ — خَوْفٍ — الصَّيْفِ"
         },
         {
-            "Qalqalah Sughra & Kubra",
-            "Qalqalah & Ra",
-            "Huruf: ق  ط  ب  ج  د",
-            "Pantulan suara huruf qalqalah. Sughra bila sukunnya asli di tengah kata; Kubra bila terjadi akibat waqaf di akhir kata (pantulan lebih jelas).",
-            "Contoh: يَقْطَعُونَ — أَحَدٌ — الْفَلَقِ"
+            "Mad Badal",
+            "Hukum Mad",
+            "Tanda: Hamzah bertemu huruf mad (ا / وْ / يْ) pengganti hamzah sukun",
+            "Dibaca panjang 2 harakat sebagai pengganti hamzah yang sukun dan dilebur ke huruf mad.",
+            "Contoh: آمَنُوا — أُوتُوا — إِيمَانًا"
         },
         {
-            "Hukum Ra (Tafkhim & Tarqiq)",
-            "Qalqalah & Ra",
-            "Huruf: ر",
-            "Dibaca tebal (Tafkhim) bila berharakat fathah/dhammah atau sukun setelah fathah/dhammah; tipis (Tarqiq) bila berharakat kasrah atau sukun setelah kasrah (dengan syarat tertentu).",
-            "Contoh: رَبِّ — فِرْعَوْنَ — لَا تُرْجَعُونَ"
+            "Mad 'Iwadh",
+            "Hukum Mad",
+            "Tanda: Fathatain (ً) yang diwaqafkan di akhir kata (kecuali ة)",
+            "Ketika berhenti (waqaf) pada fathatain di akhir kata, bacaan berubah menjadi fathah panjang 2 harakat (kecuali ta marbuthah yang menjadi ha sukun).",
+            "Contoh: عَلِيمًا حَكِيمًا — رَحِيمًا — كَثِيرًا"
+        },
+        {
+            "Mad Lazim Mutsaqqal Kalimi",
+            "Hukum Mad",
+            "Tanda: Mad bertemu huruf bertasydid dalam satu kata",
+            "Terjadi ketika mad bertemu huruf bertasydid dalam satu kata. Dibaca panjang 6 harakat.",
+            "Contoh: وَلَا الضَّالِّينَ — الْحَاقَّةُ — أَتُحَاجُّونِّي"
+        },
+        {
+            "Mad Lazim Mukhaffaf Kalimi",
+            "Hukum Mad",
+            "Tanda: Mad bertemu huruf bersukun asli tanpa tasydid dalam satu kata",
+            "Terjadi ketika mad bertemu huruf sukun asli (bukan karena waqaf) tanpa tasydid. Dibaca panjang 6 harakat.",
+            "Contoh: آلْآنَ (dalam QS. Yunus: 51 & 91)"
+        },
+        {
+            "Mad Lazim Harfi",
+            "Hukum Mad",
+            "Tanda: Huruf muqattha'ah di awal surah",
+            "Terjadi pada huruf-huruf pembuka surah. Huruf yang ejaannya 3 huruf dengan tengahnya huruf mad dibaca 6 harakat (حَيُّ طَهُرَ = 2 harakat, نَقَصَ عَسَلَكُمْ = 6 harakat).",
+            "Contoh: الم — يس — ق — ن — حم"
+        },
+
+        // 4. Qalqalah, Ra & Lam Jalalah
+        {
+            "Qalqalah Sughra",
+            "Qalqalah, Ra & Lam",
+            "Huruf: ق  ط  ب  ج  د (sukun asli / di tengah)",
+            "Pantulan suara huruf qalqalah yang lebih ringan/kecil karena sukunnya asli berada di tengah kata atau saat lanjut (washal).",
+            "Contoh: يَقْطَعُونَ — ابْرَاهِيمُ — يَدْعُونَ"
+        },
+        {
+            "Qalqalah Kubra",
+            "Qalqalah, Ra & Lam",
+            "Huruf: ق  ط  ب  ج  د (sukun karena waqaf)",
+            "Pantulan suara huruf qalqalah yang lebih kuat dan jelas karena huruf di akhir kata disukunkan akibat berhenti (waqaf).",
+            "Contoh: أَحَدٌ — الْفَلَقِ — وَتَبَّ — مُحِيطٌ"
+        },
+        {
+            "Ra Tafkhim (Tebal)",
+            "Qalqalah, Ra & Lam",
+            "Huruf: ر (fathah, dhammah, atau sukun setelahnya)",
+            "Huruf ra dibaca tebal apabila berharakat fathah atau dhammah, atau sukun setelah fathah/dhammah (selama tidak bertemu huruf isti'la kasrah dengan syarat).",
+            "Contoh: رَبِّ — يُرْزَقُونَ — مَرْيَمَ — ارْجِعِي"
+        },
+        {
+            "Ra Tarqiq (Tipis)",
+            "Qalqalah, Ra & Lam",
+            "Huruf: ر (kasrah atau sukun setelah kasrah)",
+            "Huruf ra dibaca tipis apabila berharakat kasrah atau sukun setelah kasrah (dan tidak bertemu huruf isti'la dalam satu kata).",
+            "Contoh: رِزْقًا — فِرْعَوْنَ — لَا تُرْجَعُونَ"
+        },
+        {
+            "Lam Jalalah Tafkhim",
+            "Qalqalah, Ra & Lam",
+            "Lafaz الله didahului fathah atau dhammah",
+            "Lam pada lafaz Allah (الله) dibaca tebal apabila huruf sebelumnya berharakat fathah atau dhammah.",
+            "Contoh: هُوَ اللَّهُ — قَالَ اللَّهُ — عَبْدُ اللَّهِ"
+        },
+        {
+            "Lam Jalalah Tarqiq",
+            "Qalqalah, Ra & Lam",
+            "Lafaz الله didahului kasrah",
+            "Lam pada lafaz Allah (الله) dibaca tipis apabila huruf sebelumnya berharakat kasrah.",
+            "Contoh: بِسْمِ اللَّهِ — لِلَّهِ — فِي اللَّهِ"
+        },
+
+        // 5. Idgham Lainnya
+        {
+            "Idgham Mutamatsilain",
+            "Idgham Lainnya",
+            "Tanda: Dua huruf yang sama makhraj & sifatnya (pertama sukun)",
+            "Dua huruf yang sama persis (huruf pertama sukun, huruf kedua hidup) dileburkan menjadi satu huruf bertasydid.",
+            "Contoh: اضْرِبْ بِعَصَاكَ — إِذْ ذَهَبَ — وَقَدْ دَخَلُوا"
+        },
+        {
+            "Idgham Mutajanisain",
+            "Idgham Lainnya",
+            "Tanda: Dua huruf sama makhraj, beda sifat (pertama sukun)",
+            "Dua huruf yang makhrajnya sama tetapi sifatnya berbeda (pertama sukun, kedua hidup) dileburkan.",
+            "Contoh: قَدْ تَبَيَّنَ — أَجِئْتُمْ — يَلْهَثْ ذَلِكَ"
+        },
+        {
+            "Idgham Mutaqaribain",
+            "Idgham Lainnya",
+            "Tanda: Dua huruf berdekatan makhraj atau sifatnya (pertama sukun)",
+            "Dua huruf yang berdekatan makhraj dan/atau sifatnya (pertama sukun, kedua hidup) dileburkan sesuai kaidah.",
+            "Contoh: أَلَمْ نَخْلُقْكُمْ — قُلْ رَبِّ"
         }
     };
 
     private String selectedCategory = "Semua";
+    private String searchQuery = "";
     private LinearLayout listContainer;
     private TextView tvCount;
     private final List<TextView> chipViews = new ArrayList<>();
@@ -171,8 +270,10 @@ public class MainActivity extends AppCompatActivity {
                 return "#38BDF8";
             case "Hukum Mad":
                 return "#FBBF24";
-            case "Qalqalah & Ra":
+            case "Qalqalah, Ra & Lam":
                 return "#C084FC";
+            case "Idgham Lainnya":
+                return "#FB7185";
             default:
                 return "#34D399";
         }
@@ -195,13 +296,26 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private boolean matchesFilter(String[] item) {
+        if (!"Semua".equals(selectedCategory) && !selectedCategory.equals(item[1])) {
+            return false;
+        }
+        if (searchQuery == null || searchQuery.trim().isEmpty()) {
+            return true;
+        }
+        String q = searchQuery.trim().toLowerCase(Locale.ROOT);
+        String combined = (item[0] + " " + item[1] + " " + item[2] + " " + item[3] + " " + item[4])
+            .toLowerCase(Locale.ROOT);
+        return combined.contains(q);
+    }
+
     private void renderItems() {
         listContainer.removeAllViews();
         refreshChips();
 
         int shown = 0;
         for (final String[] item : TAJWID_ITEMS) {
-            if (!"Semua".equals(selectedCategory) && !selectedCategory.equals(item[1])) {
+            if (!matchesFilter(item)) {
                 continue;
             }
             shown++;
@@ -220,7 +334,7 @@ public class MainActivity extends AppCompatActivity {
             card.setLayoutParams(cLp);
 
             TextView tvCat = new TextView(this);
-            tvCat.setText(item[1].toUpperCase());
+            tvCat.setText(item[1].toUpperCase(Locale.ROOT));
             tvCat.setTextColor(Color.parseColor(accent));
             tvCat.setTextSize(11f);
             tvCat.setTypeface(null, Typeface.BOLD);
@@ -273,7 +387,16 @@ public class MainActivity extends AppCompatActivity {
             listContainer.addView(card);
         }
 
-        tvCount.setText("Menampilkan " + shown + " hukum tajwid");
+        if (shown == 0) {
+            TextView tvEmpty = new TextView(this);
+            tvEmpty.setText("Tidak ada hukum tajwid yang cocok dengan filter/pencarian.");
+            tvEmpty.setTextColor(Color.parseColor("#94A3B8"));
+            tvEmpty.setTextSize(13.5f);
+            tvEmpty.setPadding(dp(12), dp(24), dp(12), dp(24));
+            listContainer.addView(tvEmpty);
+        }
+
+        tvCount.setText("Menampilkan " + shown + " dari " + TAJWID_ITEMS.length + " hukum tajwid");
     }
 
     @Override
@@ -297,14 +420,42 @@ public class MainActivity extends AppCompatActivity {
         root.addView(tvHeader);
 
         TextView tvSub = new TextView(this);
-        tvSub.setText("Pilih kategori di bawah atau ketuk kartu untuk melihat penjelasan & contoh.");
+        tvSub.setText("Cari hukum/huruf, pilih kategori, atau ketuk kartu untuk detail & contoh.");
         tvSub.setTextColor(Color.parseColor("#94A3B8"));
         tvSub.setTextSize(13f);
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-1, -2);
         subLp.topMargin = dp(4);
-        subLp.bottomMargin = dp(14);
+        subLp.bottomMargin = dp(12);
         tvSub.setLayoutParams(subLp);
         root.addView(tvSub);
+
+        EditText etSearch = new EditText(this);
+        etSearch.setHint("Cari hukum, huruf, atau contoh...");
+        etSearch.setHintTextColor(Color.parseColor("#64748B"));
+        etSearch.setTextColor(Color.parseColor("#F8FAFC"));
+        etSearch.setTextSize(14f);
+        etSearch.setSingleLine(true);
+        etSearch.setBackground(makeBg("#171A1F", "#2A3038", 14f, 1));
+        etSearch.setPadding(dp(14), dp(10), dp(14), dp(10));
+        LinearLayout.LayoutParams srLp = new LinearLayout.LayoutParams(-1, -2);
+        srLp.bottomMargin = dp(12);
+        etSearch.setLayoutParams(srLp);
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchQuery = s != null ? s.toString() : "";
+                renderItems();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+        root.addView(etSearch);
 
         HorizontalScrollView chipScroll = new HorizontalScrollView(this);
         chipScroll.setHorizontalScrollBarEnabled(false);
